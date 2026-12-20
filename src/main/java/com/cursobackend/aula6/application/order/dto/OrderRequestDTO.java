@@ -1,10 +1,20 @@
 package com.cursobackend.aula6.application.order.dto;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import java.math.BigDecimal;
 
 public record OrderRequestDTO(
-		@NotNull(message = "Valor é obrigatório") 
-		@Positive(message = "Valor deve ser maior que zero") Double amount) {
+		String category,
+		
+		String product,
+		
+		int quantity,
+
+		String link,
+
+		String trackingNumber,
+		
+		BigDecimal declaredAmount,
+		
+		Double declaredWeight) {
 
 }

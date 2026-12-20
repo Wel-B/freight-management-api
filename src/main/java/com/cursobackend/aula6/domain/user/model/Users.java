@@ -19,6 +19,12 @@ import jakarta.persistence.Table;
 @Table(name = "users")
 public class Users {
 	
+	@Column(nullable = false)
+	private String name;
+	
+	@Column(nullable = false)
+	private String phone;
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -36,26 +42,32 @@ public class Users {
 	private UserStatus status;
 	
 	@CreationTimestamp
-	@Column(updatable = false)
+	@Column(name = "created_at", nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 	
-	private LocalDateTime statusChangedAt;
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
 	
 	protected Users() {
-		
 	}
 	
-	public Users(String email, String password) {
+	public Users(String name, String phone, String email, String password,  Role role) {
 		
 		if (email == null || email.isBlank()) {
 			throw new IllegalArgumentException("Email inválido");
 		}
 		
+		setName(name);
+		setPhone(phone);
 		this.email = email;
 		setPassword(password);
-		this.role = Role.USER;
+		this.role = role;
 		this.status = UserStatus.ACTIVE;
 	}
+	
+	public String getName() {return name;}
+	
+	public String getPhone() {return phone;}
 	
 	public Long getId() {return id;}
 	
@@ -69,7 +81,25 @@ public class Users {
 	
 	public LocalDateTime getCreationDate() {return createdAt;}
 	
-	public LocalDateTime getStatusChangedAt() {return statusChangedAt;}
+	public LocalDateTime getUpdatedAt() {return updatedAt;}
+	
+	public void setName(String name) {
+		
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("Nome inválido");
+		}
+		
+		this.name = name;
+	}
+	
+	public void setPhone(String phone) {
+		
+		if (phone == null || phone.isBlank()) {
+			throw new IllegalArgumentException("Número inválido");
+		}
+		
+		this.phone = phone;
+	}
 	
 	public void setPassword(String password) {
 		
@@ -87,7 +117,7 @@ public class Users {
 		}
 		
 		status = UserStatus.INACTIVE;
-		statusChangedAt = LocalDateTime.now();
+		updatedAt = LocalDateTime.now();
 	}
 	
 	public void activateUser() {
@@ -97,7 +127,7 @@ public class Users {
 		}
 		
 		status = UserStatus.ACTIVE;
-		statusChangedAt = null;
+		updatedAt = null;
 	}
 	
 	public void deleteUser() {
@@ -107,7 +137,7 @@ public class Users {
 		}
 		
 		status = UserStatus.DELETED;
-		statusChangedAt = LocalDateTime.now();
+		updatedAt = LocalDateTime.now();
 	}
 	
 }

@@ -6,7 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.cursobackend.aula6.application.user.dto.UserAuthRequestDTO;
+import com.cursobackend.aula6.application.user.dto.UserLoginAuthRequestDTO;
 import com.cursobackend.aula6.domain.order.exception.ForbiddenActionException;
 import com.cursobackend.aula6.domain.user.exception.InvalidCredentialsException;
 import com.cursobackend.aula6.domain.user.exception.UserNotFoundException;
@@ -26,7 +26,7 @@ public class ActivateUser {
 		this.encoder = encoder;
 	}
 	
-	public void execute(@Valid @RequestBody UserAuthRequestDTO request) {
+	public void execute(@Valid @RequestBody UserLoginAuthRequestDTO request) {
 		
 		Users users = userRepository.findByEmail(request.email())
 				.orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));

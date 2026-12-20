@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.cursobackend.aula6.application.user.dto.UserAuthRequestDTO;
+import com.cursobackend.aula6.application.user.dto.UserLoginAuthRequestDTO;
 import com.cursobackend.aula6.application.user.usecase.ActivateUser;
 import com.cursobackend.aula6.application.user.usecase.DeactivateUser;
 
@@ -24,13 +24,13 @@ public class UserController {
 	}
 	
 	@PatchMapping("/deactivate")
-	public void delete(@Valid @RequestBody UserAuthRequestDTO request) {
+	public void delete(@Valid @RequestBody UserLoginAuthRequestDTO request) {
 		
 		deactivateUser.execute(request);
 	}
 	
 	@PatchMapping("/activate")
-	public void activate(@Valid @RequestBody UserAuthRequestDTO request) {
+	public void activate(@Valid @RequestBody UserLoginAuthRequestDTO request) {
 		
 		activateUser.execute(request);
 	}

@@ -35,5 +35,6 @@ build/
 .env.dev
 .env.prod
 Dockerfile
-devtestdb.mv.db
-devtestdb.trace.db
+data/frete.mv.db
+data/frete.trace.db
+/bin/

@@ -1,11 +1,11 @@
 package com.cursobackend.aula6.domain.order.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.cursobackend.aula6.domain.order.exception.InvalidStateException;
-import com.cursobackend.aula6.domain.user.model.UserStatus;
 import com.cursobackend.aula6.domain.user.model.Users;
 
 import jakarta.persistence.Column;
@@ -27,7 +27,38 @@ public class Orders {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	private Double amount;
+    @Column(nullable = false, length = 160, unique = true)
+	private String slug;
+	
+    @Column(nullable = false)
+	private String product;
+	
+	@Column(nullable = false)
+	private int quantity;
+	
+	@Column(nullable = false)
+	private String link;
+	
+	@Column(name = "declared_amount", nullable = false)
+	private BigDecimal declaredAmount;
+	
+	@Column(name = "agt_fee")
+	private BigDecimal agtFee;
+	
+	@Column(name = "amount_to_pay")
+	private BigDecimal amountToPay;
+	
+	@Column(name = "tracking_number", nullable = false)
+	private String trackingNumber;
+	
+	@Column(name = "false", updatable = false)
+	private Double declaredWeight;
+	
+	@Column(nullable = false)
+	private String category;
+	
+	@Column(name = "invoice_url", nullable = false)
+	private String invoiceUrl;
 	
 	@ManyToOne
 	@JoinColumn(name = "user_id")
@@ -37,16 +68,39 @@ public class Orders {
 	private OrderStatus status;
 	
 	@CreationTimestamp
-	@Column(updatable = false)
-	private LocalDateTime creationDate;
+	@Column(name = "created_at", updatable = false)
+	private LocalDateTime createdAt;
+	
+	@Column(name = "received_at", updatable = false)
+	private LocalDateTime receivedAt;
+	
+	@Column(name = "sent_at", updatable = false)
+	private LocalDateTime sentAt;
+	
+	@Column(name = "delivered_at", updatable = false)
+	private LocalDateTime deliveredAt;
 	
 	protected Orders() {
-		
 	}
 	
-	public Orders(Double amount, Users users) {
+	public Orders(
+			Users users,
+			
+			String category,
+			
+			String product,
+			
+			int quantity,
+	
+			String link,
+
+			String trackingNumber,
+			
+			BigDecimal declaredAmount,
+			
+			Double declaredWeight) {
 		
-		if(amount == null || amount <= 0) {
+		if(declaredAmount == null || declaredAmount.compareTo(BigDecimal.ZERO) <= 0) {
 			throw new IllegalArgumentException("Valor inválido");
 		}
 		
@@ -54,63 +108,109 @@ public class Orders {
 			throw new IllegalArgumentException("Usuário é obrigatório");
 		}
 		
-		this.amount = amount;
 		this.users = users;
-		this.status = OrderStatus.REQUESTED;
+		this.category = category;
+		this.product = product;
+		this.link = link;
+		this.declaredAmount = declaredAmount;
+		this.agtFee = declaredAmount.multiply(BigDecimal.valueOf(0.16));
+		this.amountToPay = BigDecimal.valueOf(55).add(agtFee);
+		this.trackingNumber = trackingNumber;
+		this.declaredWeight = declaredWeight;
+		this.status = OrderStatus.WAITING_PRODUCT;
 	}
 	
 	public Long getId() {return id;}
 	
-	public Double getAmount() {return amount;}
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+	
+	public String getCategory() {return category;}
+	
+	public String getProduct() {return product;}
+	
+	public int getQuantity() {return quantity;}
+	
+	public String getLink() {return link;}
+	
+	public String getTrackingNumber() {return trackingNumber;}
+	
+	public BigDecimal getDeclaredAmount() {return declaredAmount;}
+	
+	public BigDecimal getAgtFee() {return agtFee;}
+	
+	public BigDecimal getAmountToPay() {return amountToPay;}
+	
+	public Double getDeclaredWeight() {return declaredWeight;}
 	
 	public Users getUsers() {return users;}
 	
 	public OrderStatus getStatus() {return status;}
 	
-	public LocalDateTime getCreationDate() {return creationDate;}
+	public LocalDateTime getCreatedAt() {return createdAt;}
 	
-	public void putInAnalyze() {
+	public LocalDateTime getReceivedAt() {return receivedAt;}
+	
+	public LocalDateTime getCreationDate() {return sentAt;}
+	
+	public LocalDateTime getDeliveredAt() {return deliveredAt;}
+	
+    public String getInvoiceUrl() {
+        return invoiceUrl;
+    }
+
+    public void setInvoiceUrl(String invoiceUrl) {
+        this.invoiceUrl = invoiceUrl;
+    }
+	
+	
+	public void setReceived() {
 		
-		if (status != OrderStatus.REQUESTED) {
-			throw new InvalidStateException("Pedido não pode entrar em análise");
+		if (status != OrderStatus.WAITING_PRODUCT) {
+			throw new InvalidStateException("Produto não pode mudar para RECEBIDO");
 		}
-		status = OrderStatus.ANALYZING;
+		status = OrderStatus.RECEIVED;
+		receivedAt = LocalDateTime.now();
 	}
 	
-	public void approve() {
+	public void setConsolidated() {
 		
-		if (status != OrderStatus.ANALYZING) {
-			throw new InvalidStateException("Pedido não pode ser aprovado");
+		if (status != OrderStatus.RECEIVED) {
+			throw new InvalidStateException("Produto não pode mudar para CONSOLIDADO");
 		}
-		status = OrderStatus.APPROVED;
+		status = OrderStatus.CONSOLIDATED;
+		
 	}
 	
-	public void reject() {
+	public void setSent() {
 		
-		if (status != OrderStatus.ANALYZING) {
-			throw new InvalidStateException("Pedido não pode ser rejeitado");
+		if (status != OrderStatus.CONSOLIDATED) {
+			throw new InvalidStateException("Produto não pode mudar para ENVIADO");
 		}
-		status = OrderStatus.REJECTED;
+		status = OrderStatus.SENT;
+		sentAt = LocalDateTime.now();
 	}
 	
-	public void manualAnalyze() {
+	public void setReadyForPickup() {
 		
-		if (status != OrderStatus.ANALYZING) {
-			throw new InvalidStateException("Pedido não pode entrar em análise manual");
+		if (status != OrderStatus.SENT) {
+			throw new InvalidStateException("Produto não pode mudar para PRONTO PARA LEVANTAMENTO");
 		}
-		status = OrderStatus.MANUAL_ANALYZE;
+		status = OrderStatus.READY_FOR_PICKUP;
 	}
 	
-	public void cancel() {
+	public void setDelivered() {
 		
-		if (users.getStatus() != UserStatus.ACTIVE) {
-			throw new InvalidStateException("Conta inactiva");
+		if (status != OrderStatus.READY_FOR_PICKUP) {
+			throw new InvalidStateException("Produto não pode mudar para ENTREGUE");
 		}
-		
-		if (status != OrderStatus.REQUESTED) {
-			throw new InvalidStateException("Pedido não pode ser cancelado");
-		}
-		status = OrderStatus.CANCELED;
+		status = OrderStatus.DELIVERID;
+		deliveredAt = LocalDateTime.now();
 	}
 	
 }

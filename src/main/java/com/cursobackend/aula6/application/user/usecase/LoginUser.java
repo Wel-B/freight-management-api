@@ -3,8 +3,8 @@ package com.cursobackend.aula6.application.user.usecase;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.cursobackend.aula6.application.user.dto.UserAuthRequestDTO;
 import com.cursobackend.aula6.application.user.dto.UserAuthResponseDTO;
+import com.cursobackend.aula6.application.user.dto.UserLoginAuthRequestDTO;
 import com.cursobackend.aula6.application.user.mapper.UserMapper;
 import com.cursobackend.aula6.domain.user.exception.InvalidCredentialsException;
 import com.cursobackend.aula6.domain.user.exception.UserNotFoundException;
@@ -27,7 +27,7 @@ public class LoginUser {
 		this.jwtService = jwtService;
 	}
 	
-	public UserAuthResponseDTO execute(UserAuthRequestDTO request) {
+	public UserAuthResponseDTO execute(UserLoginAuthRequestDTO request) {
 		
 		Users users = userRepository.findByEmail(request.email())
 				.orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));

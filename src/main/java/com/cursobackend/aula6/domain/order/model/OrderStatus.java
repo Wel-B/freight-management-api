@@ -1,10 +1,10 @@
 package com.cursobackend.aula6.domain.order.model;
 
 public enum OrderStatus {
-	REQUESTED,
-	CANCELED,
-	ANALYZING,
-	APPROVED,
-	REJECTED,
-	MANUAL_ANALYZE
+	WAITING_PRODUCT,
+	RECEIVED,
+	CONSOLIDATED,
+	SENT,
+	READY_FOR_PICKUP,
+	DELIVERID
 }

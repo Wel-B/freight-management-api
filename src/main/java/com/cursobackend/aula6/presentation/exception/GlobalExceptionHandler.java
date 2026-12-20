@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.cursobackend.aula6.application.order.dto.ExceptionErrorResponse;
 import com.cursobackend.aula6.application.order.dto.FieldValidationErrorResponse;
 import com.cursobackend.aula6.application.order.dto.ValidationErrorResponse;
+import com.cursobackend.aula6.domain.order.exception.BusinessException;
 import com.cursobackend.aula6.domain.order.exception.ForbiddenActionException;
 import com.cursobackend.aula6.domain.order.exception.InvalidStateException;
 import com.cursobackend.aula6.domain.order.exception.OrderNotFoundException;
@@ -53,6 +54,18 @@ public class GlobalExceptionHandler {
 		
 		ExceptionErrorResponse error = new ExceptionErrorResponse(
 				"INVALID_STATE", e.getMessage(), LocalDateTime.now()
+				);
+		
+		return ResponseEntity.status(400).body(error);
+	}
+	
+	@ExceptionHandler(BusinessException.class)
+	public ResponseEntity<ExceptionErrorResponse> handleBusiness(BusinessException e) {
+		
+		log.warn("Invalid state: {}", e.getMessage());
+		
+		ExceptionErrorResponse error = new ExceptionErrorResponse(
+				"BAD_REQUEST", e.getMessage(), LocalDateTime.now()
 				);
 		
 		return ResponseEntity.status(400).body(error);

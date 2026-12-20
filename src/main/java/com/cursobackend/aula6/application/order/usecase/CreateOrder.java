@@ -4,10 +4,13 @@ import org.slf4j.Logger;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.cursobackend.aula6.application.order.dto.OrderRequestDTO;
 import com.cursobackend.aula6.application.order.dto.OrderResponseDTO;
 import com.cursobackend.aula6.application.order.mapper.OrderMapper;
+import com.cursobackend.aula6.application.order.usecase.InvoiceStorageService.StoredInvoice;
 import com.cursobackend.aula6.domain.order.exception.InvalidStateException;
 import com.cursobackend.aula6.domain.order.model.Orders;
 import com.cursobackend.aula6.domain.order.repository.OrderRepository;
@@ -17,21 +20,24 @@ import com.cursobackend.aula6.domain.user.model.Users;
 import com.cursobackend.aula6.domain.user.repository.UserRepository;
 
 @Service
+@Transactional(readOnly = true)
 public class CreateOrder {
 
 	private final OrderRepository orderRepository;
 	private final UserRepository userRepository;
 	private final OrderMapper mapper;
+	private final InvoiceStorageService invoices;
 	
 	private static final Logger log = org.slf4j.LoggerFactory.getLogger(CreateOrder.class);
 	
-	public CreateOrder(OrderRepository orderRepository, UserRepository userRepository, OrderMapper mapper) {
+	public CreateOrder(OrderRepository orderRepository, UserRepository userRepository, OrderMapper mapper, InvoiceStorageService invoices) {
 		this.orderRepository = orderRepository;
 		this.userRepository = userRepository;
 		this.mapper = mapper;
+		this.invoices = invoices;
 	}
 	
-	public OrderResponseDTO execute(OrderRequestDTO dto) {
+	public OrderResponseDTO execute(OrderRequestDTO request, MultipartFile invoice) {
 		
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		
@@ -44,9 +50,19 @@ public class CreateOrder {
 			throw new InvalidStateException("Conta inactiva");
 		}
 
-		log.info("Creating the order | amount = {} |", dto.amount());
+		log.info("Creating the order | trackingNumber = {} |", request.trackingNumber());
 		
-		Orders orders = new Orders(dto.amount(), users);
+		Orders orders = new Orders(
+				users,
+				request.category(),
+				request.product(),
+				request.quantity(),
+				request.link(),
+				request.trackingNumber(),
+				request.declaredAmount(),
+				request.declaredWeight()
+				);
+		applyInvoice(orders, invoice);
 		
 		orderRepository.save(orders);
 		
@@ -54,5 +70,14 @@ public class CreateOrder {
 		
 		return mapper.toResponseDTO(orders);
 	}
+	
+    private void applyInvoice(Orders orders, MultipartFile invoice) {
+        if (invoice == null || invoice.isEmpty()) {
+            return;
+        }
+        StoredInvoice stored = invoices.store(invoice);
+        orders.getInvoiceUrl();
+        orders.setInvoiceUrl(stored.url());
+    }
 	
 }

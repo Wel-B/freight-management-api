@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cursobackend.aula6.application.user.dto.UserAuthRequestDTO;
 import com.cursobackend.aula6.application.user.dto.UserAuthResponseDTO;
+import com.cursobackend.aula6.application.user.dto.UserLoginAuthRequestDTO;
 import com.cursobackend.aula6.application.user.usecase.LoginUser;
 import com.cursobackend.aula6.application.user.usecase.RegisterUser;
 
@@ -35,7 +36,7 @@ public class AuthController {
 	}
 	
 	@PostMapping("/login")
-	public ResponseEntity<UserAuthResponseDTO> login(@Valid @RequestBody UserAuthRequestDTO request) {
+	public ResponseEntity<UserAuthResponseDTO> login(@Valid @RequestBody UserLoginAuthRequestDTO request) {
 		
 		return ResponseEntity.ok(loginUser.execute(request));
 	}

@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/frete;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 0
+jwt:
+  secret: ${JWT_SECRET}

@@ -4,21 +4,17 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.cursobackend.aula6.application.order.dto.OrderRequestDTO;
 import com.cursobackend.aula6.application.order.dto.OrderResponseDTO;
-import com.cursobackend.aula6.application.order.usecase.AnalyzeOrder;
-import com.cursobackend.aula6.application.order.usecase.CancelOrder;
 import com.cursobackend.aula6.application.order.usecase.CreateOrder;
 import com.cursobackend.aula6.application.order.usecase.SearchOrderByStatus;
 import com.cursobackend.aula6.domain.order.model.OrderStatus;
@@ -30,37 +26,20 @@ import jakarta.validation.Valid;
 public class OrderController {
 
 	private final CreateOrder createOrder;
-	private final AnalyzeOrder analyzeOrder;
-	private final CancelOrder cancelOrder;
 	private final SearchOrderByStatus searchByStatus;
 	
-	public OrderController(CreateOrder createOrder, AnalyzeOrder analyzeOrder, CancelOrder cancelOrder,
+	public OrderController(CreateOrder createOrder,
 			SearchOrderByStatus searchByStatus) {
 		
 		this.createOrder = createOrder;
-		this.analyzeOrder = analyzeOrder;
-		this.cancelOrder = cancelOrder;
 		this.searchByStatus = searchByStatus;
 	}
 	
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<OrderResponseDTO> create(@Valid @RequestBody OrderRequestDTO dto) {
+	public ResponseEntity<OrderResponseDTO> create(@Valid @RequestBody OrderRequestDTO dto, MultipartFile invoice) {
 		
-		return ResponseEntity.status(HttpStatus.CREATED).body(createOrder.execute(dto));
-	}
-	
-	@PostMapping("/{id}/analyze")
-	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity<OrderResponseDTO> analyze(@PathVariable Long id) {
-		
-		return ResponseEntity.ok(analyzeOrder.execute(id));
-	}
-	
-	@PatchMapping("/{id}/cancel")
-	public ResponseEntity<OrderResponseDTO> cancel(@PathVariable Long id) {
-		
-		return ResponseEntity.ok(cancelOrder.execute(id));
+		return ResponseEntity.status(HttpStatus.CREATED).body(createOrder.execute(dto, invoice));
 	}
 	
 	@GetMapping("/status")

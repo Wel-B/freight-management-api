@@ -12,9 +12,8 @@ public class OrderMapper {
 		
 		return new OrderResponseDTO(
 				orders.getId(),
-				orders.getAmount(),
 				orders.getStatus().name(),
-				orders.getCreationDate()
+				orders.getCreatedAt()
 		);
 		
 	}
