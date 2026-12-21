@@ -1,6 +1,6 @@
 # freight
 
-API de frete e consolidação de encomendas dos EUA para Angola (Java 21, Spring Boot 3.5).
+API de frete e consolidação de encomendas (Java 21, Spring Boot 3.5).
 
 ## Arrancar em desenvolvimento
 
