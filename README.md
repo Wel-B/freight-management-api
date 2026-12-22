@@ -1,4 +1,4 @@
-# freight
+# Freight
 
 API de frete e consolidação de encomendas (Java 21, Spring Boot 3.5).
 
